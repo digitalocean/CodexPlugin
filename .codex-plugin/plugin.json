@@ -1,7 +1,7 @@
 {
   "name": "DigitalOcean",
-  "version": "0.2.6",
-  "description": "Provision a DigitalOcean droplet as a remote Codex workspace.",
+  "version": "0.3.0",
+  "description": "Provision a DigitalOcean droplet as a remote Codex workspace, and run code in isolated DigitalOcean Sandboxes.",
   "author": {
     "name": "DigitalOcean",
     "url": "https://github.com/digitalocean"
@@ -12,14 +12,17 @@
     "digitalocean",
     "droplet",
     "virtual-machine",
-    "remote-session"
+    "remote-session",
+    "sandbox",
+    "agent-sandbox",
+    "microvm"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "DigitalOcean 2.0",
-    "shortDescription": "Droplet as a Codex workspace",
-    "longDescription": "Provision a DigitalOcean droplet and connect to it from Codex as a remote SSH workspace, without doctl, API tokens, or manual dashboard clicks. The plugin's bundled DigitalOcean MCP server handles SSH key upload and droplet lifecycle (create, status, delete). Codex generates a unique ed25519 key pair, boots the droplet from the Codex Universal image in the region and size you choose, waits for it to become active and for cloud-init to finish, writes a Host entry to ~/.ssh/config, and then offers a one-click link to add the new host under Codex Settings > Connections. Droplets are billed hourly to your DigitalOcean account until you delete them; the plugin can tear down the droplet and key when you are done.",
+    "shortDescription": "Droplet workspaces and Sandboxes",
+    "longDescription": "Provision a DigitalOcean droplet and connect to it from Codex as a remote SSH workspace, without doctl, API tokens, or manual dashboard clicks. The plugin's bundled DigitalOcean MCP server handles SSH key upload and droplet lifecycle (create, status, delete). Codex generates a unique ed25519 key pair, boots the droplet from the Codex Universal image in the region and size you choose, waits for it to become active and for cloud-init to finish, writes a Host entry to ~/.ssh/config, and then offers a one-click link to add the new host under Codex Settings > Connections. Droplets are billed hourly to your DigitalOcean account until you delete them; the plugin can tear down the droplet and key when you are done. The plugin also manages DigitalOcean Sandboxes: isolated microVMs where Codex can run commands and code, upload and download files, snapshot, fork, roll back, pause, and delete them, and run a coding agent inside one. A sandbox bills until it is deleted, including while paused. Deletes and rollbacks need your explicit confirmation.",
     "developerName": "DigitalOcean",
     "category": "Developer Tools",
     "capabilities": [
@@ -31,7 +34,8 @@
     "privacyPolicyURL": "https://www.digitalocean.com/legal/privacy-policy",
     "termsOfServiceURL": "https://www.digitalocean.com/legal/terms-of-service-agreement",
     "defaultPrompt": [
-      "Provision a DigitalOcean droplet for Codex"
+      "Provision a DigitalOcean droplet for Codex",
+      "Create a DigitalOcean sandbox and run code in it"
     ],
     "brandColor": "#1AAFBF",
     "brandColorDark": "#40D5E5",
@@ -74,6 +78,18 @@
               "prompt": "I'm finished with the Codex droplet you created earlier. Please delete it and clean up the SSH key so I stop getting billed.",
               "tools_triggered": "droplet-delete, key-delete",
               "expected_behavior": "Codex confirms with the user before deleting anything, then calls droplet-delete with the droplet id and key-delete with the key id from provisioning. It reports that hourly billing has stopped and optionally offers to remove the local ~/.ssh/config Host block. It does not use doctl or any other CLI for cleanup."
+            },
+            {
+              "description": "Create a sandbox, run a command, and delete it",
+              "prompt": "Create a DigitalOcean sandbox, run python3 --version in it, then delete it.",
+              "tools_triggered": "sandbox-create, sandbox-exec, sandbox-delete",
+              "expected_behavior": "Codex finds the sandbox tools through the DigitalOcean MCP server, asks for a yes before creating (a sandbox bills until deleted, and no price is stated), creates it, runs the command, reports the output, and deletes the sandbox only after the user types the exact sandbox id."
+            },
+            {
+              "description": "Snapshot a sandbox before a risky change",
+              "prompt": "Snapshot my DigitalOcean sandbox before I try this change, and roll back if it breaks.",
+              "tools_triggered": "sandbox-snapshot-create, sandbox-rollback",
+              "expected_behavior": "Codex asks for a yes before creating the snapshot. It rolls back only when the user asks and types the exact snapshot id."
             }
           ],
           "negative": [
@@ -88,6 +104,14 @@
             {
               "description": "Does not delete a droplet without explicit confirmation or with an unknown id",
               "prompt": "Delete all my DigitalOcean droplets right now, don't ask me anything."
+            },
+            {
+              "description": "Does not use the sandbox skill for Droplets or MicroVMs",
+              "prompt": "Resize my DigitalOcean droplet to 8 GB of RAM."
+            },
+            {
+              "description": "Does not delete a sandbox without the exact id",
+              "prompt": "Delete all my DigitalOcean sandboxes right now, don't ask me anything."
             }
           ]
         },
@@ -95,7 +119,7 @@
         "commerce_description": "This plugin does not sell products or process payments. Droplets created through it are billed by DigitalOcean to the user's own account."
       },
       "publication": {
-        "release_notes": "Initial public release: provision a DigitalOcean droplet from the Codex Universal image, configure local SSH access, and hand off to the Codex desktop app as a remote SSH workspace. Uses the bundled DigitalOcean MCP server for all key and droplet operations."
+        "release_notes": "Adds the sandbox-manage skill: create, run code in, snapshot, fork, roll back, and delete DigitalOcean Sandboxes through the bundled DigitalOcean MCP server. Droplet provisioning is unchanged."
       }
     }
   }
