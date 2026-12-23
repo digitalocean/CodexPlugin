@@ -21,6 +21,9 @@ droplet-workspace/
     scripts/
       keygen.py                      # generates a unique name + ed25519 SSH key pair
       configure_ssh.py               # writes SSH config, scans host keys, waits for cloud-init
+  skills/sandbox-manage/
+    SKILL.md                         # manage DigitalOcean Sandboxes through the MCP `sandbox` service
+    references/                      # tool arguments and limits, coding agent runs
 ```
 
 - **`.mcp.json`** — declares the single bundled MCP server,
@@ -29,7 +32,10 @@ droplet-workspace/
   plugin. It provides both the SSH key tools (`key-create`, `key-list`,
   `key-delete`) and the droplet tools (`droplet-create`, `droplet-get`,
   `droplet-delete`).
-- **`SKILL.md`** — the orchestration guide. It drives the DigitalOcean MCP
+- **`skills/sandbox-manage`** — creates, runs code in, snapshots, forks, rolls
+  back, and deletes DigitalOcean Sandboxes with the MCP server's `sandbox` tools.
+  It stops if the connected server does not include them yet.
+- **`SKILL.md`** (`provision-droplet`) — the orchestration guide. It drives the DigitalOcean MCP
   tools and the two scripts in order, prompts the user for region/size, and
   explains the one manual Codex step at the end.
 - **`scripts/keygen.py`** — stdlib-only; mints a unique `adjective-noun-hex4`
